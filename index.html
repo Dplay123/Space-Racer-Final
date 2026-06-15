@@ -759,10 +759,10 @@ var Enemy= Obj11({x: 0, y: 100, z: -100});
 Enemy.position.set(0, -100, 0);
 Enemy.scale.set(1,1,1);
 scene.add(Enemy);
+
+
+
 */
-
-
-
 const enemigos = [];
 
 for(let i = 0; i < 2; i++){
@@ -1245,25 +1245,47 @@ function moverObjeto(obj1) {
 
 //Moviemiento de los fans de cuites
 
-const radioDeteccion1= 15;
+const radioDeteccion1 = 15;
+
 function RestarLife() {
+
   datap1.forEach(obj2 => {
-    const distancia1 = obj2.mesh.position.distanceTo(
-      osb2.position);
+
+    if (!obj2.activo) return;
+
+    const distancia1 = obj2.mesh.position.distanceTo(osb2.position);
+
     if (distancia1 < radioDeteccion1) {
-      console.log("punto");
-      vida=vida-10;
+
+      console.log("Daño enemigo");
+
+      vida = vida - 10;
+
+      if (vida < 0) {
+        vida = 0;
+      }
+
       if (sound2.isPlaying) sound2.stop(); 
       sound2.play();
-      //puntos=puntos+10;
+
+      obj2.activo = false;
+      obj2.cooldown = 60;
+
       moverObjeto1(obj2);
 
+      setTimeout(() => {
+        obj2.activo = true;
+      }, 300);
     }
-    // sincronizar body con mesh (por si usas debug o futuras colisiones)
+
     obj2.body.position.copy(obj2.mesh.position);
+
     balancearJuego();
+
   });
+
 }
+
 
 function moverObjeto1(obj2) {
 
@@ -1758,6 +1780,8 @@ if (recuperaLife) {
   });
 }
 
+RestarLife ();
+
 relento = vida <= 40;
 
 if (relento) {
@@ -1779,6 +1803,7 @@ enemigos.forEach((enemy, i) => {
   datap1[i].body.position.copy(enemy.position);
 
 });
+
 
 
 renderer.render(scene, camera);
